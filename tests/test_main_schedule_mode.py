@@ -150,6 +150,37 @@ class MainScheduleModeTestCase(unittest.TestCase):
         self.assertIn("加载配置失败", log_content)
         self.assertIn("config boom", log_content)
 
+    def test_run_full_analysis_import_failure_propagates(self) -> None:
+        """P1: import failures in run_full_analysis must propagate, not be swallowed."""
+        args = self._make_args()
+        config = self._make_config()
+
+        with patch("main.parse_arguments", return_value=args), \
+             patch("main.get_config", return_value=config), \
+             patch("main.setup_logging"), \
+             patch.dict("sys.modules", {"src.core.pipeline": None}):
+            exit_code = main.main()
+
+        self.assertEqual(exit_code, 1)
+
+    def test_lazy_pipeline_triggers_env_bootstrap(self) -> None:
+        """P2: lazy StockAnalysisPipeline access must call _bootstrap_environment."""
+        # Reset the lazy descriptor cache so __get__ fires again
+        main._LazyPipelineDescriptor._resolved = None
+        main._env_bootstrapped = False
+
+        with patch("main._bootstrap_environment", wraps=main._bootstrap_environment) as mock_boot, \
+             patch("src.core.pipeline.StockAnalysisPipeline", create=True, new_callable=lambda: type("FakePipeline", (), {})):
+            try:
+                _ = main.StockAnalysisPipeline
+            except Exception:
+                pass
+            mock_boot.assert_called()
+
+        # Cleanup: reset state
+        main._LazyPipelineDescriptor._resolved = None
+        main._env_bootstrapped = False
+
 
 if __name__ == "__main__":
     unittest.main()
