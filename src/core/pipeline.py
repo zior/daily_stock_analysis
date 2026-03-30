@@ -1177,7 +1177,8 @@ class StockAnalysisPipeline:
                     )
                 
                 # 单股推送模式（#55）：每分析完一只股票立即推送
-                if single_stock_notify and self.notifier.is_available():
+                # 仅在分析成功时才推送，避免失败结果也发出通知
+                if single_stock_notify and result.success and self.notifier.is_available():
                     try:
                         # 根据报告类型选择生成方法
                         if report_type == ReportType.FULL:
