@@ -20,7 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [修复] 内置定时调度器现在会在运行中感知 WebUI 保存后的 `SCHEDULE_TIME` 变化，并在下一轮检查时重绑 daily job，避免 `python main.py --serve --schedule` 仍固定按启动时的 `18:00` 触发；`.env.example` 也同步删除了重复的定时任务配置示例。
 - [修复] 🪟 **Windows Release 渠道编辑器保留 MiniMax 模型前缀** — 渠道模式下填写 `minimax/<模型名>` 时，后端归一化与 Web 设置页运行时模型列表都会保留该值原样，不再误改写成 `openai/minimax/<模型名>`，从而恢复 MiniMax 模型在 Win 客户端里的保存、选择与使用。
 - [修复] 飞书自定义机器人启用签名校验时，`FeishuSender` 现在会为每次 webhook 请求补充 `timestamp` 和 `sign`，恢复卡片发送、超长分批发送与文本 fallback 的可用性。
-- [修复] 飞书自定义机器人启用签名校验时，`FeishuSender` 现在会优先使用独立的 `FEISHU_WEBHOOK_SIGNING_SECRET` 补充 `timestamp` 和 `sign`，并保留 `FEISHU_APP_SECRET` 在飞书应用场景的语义；若未配置独立签名密钥会回退使用应用 Secret 兼容旧配置。
 - [修复] 飞书自定义机器人启用签名校验时，`FeishuSender` 会使用独立的 `FEISHU_WEBHOOK_SIGNING_SECRET` 补充 `timestamp` 和 `sign`；未配置该密钥时保持不签名，避免影响 `FEISHU_APP_SECRET` 场景。
 
 ## [3.11.0] - 2026-03-27
